@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Project A — Baseline (No Indicator)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    .panel { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; max-width: 780px; }
+    .task-title { font-size: 1.2rem; font-weight: 600; margin-bottom: .5rem; }
+    .avatar-list { margin: .5rem 0; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="header"><strong>Project A — Baseline</strong></div>
+    <div class="avatar-list">Users online: <span id="avatars">(no indicator)</span></div>
+    <div class="task">
+      <div class="task-title">Task Title: <span id="title-text">Draft project brief</span></div>
+      <div class="task-desc">Task Description: <span id="desc-text">Plan feature rollout...</span></div>
+      <textarea id="editable-doc" style="width:100%; height:160px">Use this space for notes...\n</textarea>
+    </div>
+  </div>
+  <script>
+    // Baseline: No Websocket or presence; this demo intentionally shows the current state with no indicator
+    console.log('Project A baseline loaded — no real-time indicator');
+  </script>
+</body>
+</html>

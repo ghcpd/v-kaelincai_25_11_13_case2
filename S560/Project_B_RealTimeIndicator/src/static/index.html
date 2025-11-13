@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Project B — Real-Time Collaboration Indicator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 1.5rem; }
+    .panel { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; max-width: 900px; }
+    .avatar { display:inline-block; margin-right: 0.6rem; padding:0.2rem 0.4rem; border-radius:999px; background:#eee; }
+    #status { margin-top: 0.5rem; font-weight:600; }
+    .cursor { position: absolute; width: 2px; height: 18px; background: #000; }
+    .overlay { position: relative; }
+    .cursor-label { position: absolute; font-size: 12px; background: #222; color:#fff; padding: 2px 4px; border-radius: 3px; }
+    .conflict-modal { position: fixed; left:50%; top:50%; transform: translate(-50%,-50%); background: #fff; border: 1px solid #d00; padding: 1rem; z-index: 100; display:none; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="header"><strong>Project B — Real-Time Collaboration Indicator</strong></div>
+    <div><span id="avatar-strip"></span></div>
+    <div id="status">Status: ready</div>
+    <hr>
+    <div class="task overlay" style="position:relative">
+      <div class="task-title">Task Title: <input id="title-input" value="Draft project brief" /></div>
+      <div class="task-desc">Task Description: <textarea id="desc-input">Plan feature rollout...</textarea></div>
+      <textarea id="editable-doc" style="width:100%; height:160px">Use this space for notes...\n</textarea>
+    </div>
+  </div>
+  <div class="conflict-modal" id="conflict-modal">
+    <div><strong>Conflict detected</strong></div>
+    <div id="conflict-info">...</div>
+    <div style="margin-top: .5rem; text-align:right;"><button id="merge-dismiss">Dismiss</button></div>
+  </div>
+  <script>
+    (function(){
+      const user = new URLSearchParams(window.location.search).get('user') || 'anon_'+Math.floor(Math.random()*9);
+      const ws = new WebSocket('ws://127.0.0.1:8002/ws');
+      const avatarStrip = document.getElementById('avatar-strip');
+      const status = document.getElementById('status');
+      const conflictModal = document.getElementById('conflict-modal');
+      const conflictInfo = document.getElementById('conflict-info');
+      function renderAvatars(list){ avatarStrip.innerHTML = ''; for (const u of list){ let s = document.createElement('span'); s.className='avatar'; s.textContent = u; avatarStrip.appendChild(s);} }
+
+      ws.addEventListener('open', ()=>{
+          ws.send(JSON.stringify({action:'join', user}));
+      });
+      ws.addEventListener('message', (e)=>{
+          try{ const obj = JSON.parse(e.data);
+              if(obj.type === 'presence'){ renderAvatars(obj.users); }
+              if(obj.type === 'editing'){ status.textContent = `🖊 ${obj.user} is editing ${obj.field}`; }
+              if(obj.type === 'cursor'){
+                  // Simple cursor visualization near the textarea
+                  const ta = document.getElementById('editable-doc');
+                  // For demo, create a string index-based label; create floating label near box
+                  let id = 'cursor-' + obj.user;
+                  let el = document.getElementById(id);
+                  if(!el){ el = document.createElement('div'); el.id = id; el.className='cursor-label'; el.style.background = obj.color || '#999'; el.textContent = obj.user; document.body.appendChild(el);} 
+                  // place roughly using pos and textarea coordinates
+                  const rect = ta.getBoundingClientRect();
+                  const top = rect.top + 10 + (obj.pos||0) % 40;
+                  const left = rect.left + 8 + ((obj.pos||0) % 200);
+                  el.style.top = top + 'px'; el.style.left = left + 'px';
+              }
+              if(obj.type === 'conflict'){
+                  conflictModal.style.display = 'block';
+                  conflictInfo.innerText = JSON.stringify(obj.details || obj, null, 2);
+              }
+              if(obj.type === 'commit'){
+                  // show last commit in status
+                  status.textContent = `✔ ${obj.user} committed to ${obj.field}`;
+              }
+          }catch(err){ console.warn('bad payload', err) }
+      });
+      
+      const title = document.getElementById('title-input');
+      title.addEventListener('focus', ()=>{ ws.send(JSON.stringify({action:'edit_start', field: 'title'})) });
+      title.addEventListener('input', ()=>{ ws.send(JSON.stringify({action:'cursor_move', pos: title.selectionStart})); });
+      title.addEventListener('change', ()=>{ ws.send(JSON.stringify({action:'edit_commit', field: 'title', new_value: title.value, range: {start:0,end:title.value.length}})); });
+
+      const ta = document.getElementById('editable-doc');
+      ta.addEventListener('input', e=>{ ws.send(JSON.stringify({action:'cursor_move', pos: ta.selectionStart})); });
+
+      // heartbeat
+      setInterval(()=>{ ws.send(JSON.stringify({action:'heartbeat'})); }, 5000);
+
+      document.getElementById('merge-dismiss').addEventListener('click', ()=>{ conflictModal.style.display='none'; });
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "T01",
+    "description": "Normal presence viewing: three users connect and only view the page; presence list must reflect all online users.",
+    "initial_state": {"users": ["kaelin", "maria", "sam" ], "mode": "view"},
+    "events": [
+      {"action":"connect","user":"kaelin"},
+      {"action":"connect","user":"maria"},
+      {"action":"connect","user":"sam"},
+      {"action":"idle","user":"maria"}
+    ],
+    "server_behaviour": {"latency_ms": 30, "packet_loss": 0},
+    "expected": {"avatars": ["kaelin","maria","sam"], "field_status": {}, "cursors": [], "conflict": false},
+    "pass_rules": {"presence_accuracy": 0.99, "median_latency_ms": 250}
+  },
+  {
+    "id": "T02",
+    "description": "Single field editing: one user (kaelin) starts editing task title; other users see the editing textual state and field highlight.",
+    "initial_state": {"users": ["kaelin", "maria"], "task": {"title": "Initial Title", "desc": "Desc"}},
+    "events": [
+      {"action":"connect","user":"kaelin"},
+      {"action":"connect","user":"maria"},
+      {"action":"edit_start","user":"kaelin","field":"title","cursor":{"pos":7}},
+      {"action":"cursor_move","user":"kaelin","pos":12}
+    ],
+    "server_behaviour": {"latency_ms": 40, "packet_loss": 0},
+    "expected": {"avatars": ["kaelin","maria"], "field_status": {"title":"editing by kaelin"}, "cursors": [{"user":"kaelin","pos":12}], "conflict": false},
+    "pass_rules": {"presence_accuracy": 0.99, "median_latency_ms": 250}
+  },
+  {
+    "id": "T03",
+    "description": "Document cursor sync: two users move cursors in a document and positions update under jitter; colors and labels shown.",
+    "initial_state": {"users": ["kaelin", "maria"], "document": "Several paragraphs..."},
+    "events": [
+      {"action":"connect","user":"kaelin"},
+      {"action":"connect","user":"maria"},
+      {"action":"cursor_move","user":"kaelin","pos":5},
+      {"action":"cursor_move","user":"maria","pos":20},
+      {"action":"cursor_move","user":"kaelin","pos":6}
+    ],
+    "server_behaviour": {"latency_ms": 80, "jitter_ms": 60, "packet_loss": 0.02},
+    "expected": {"avatars": ["kaelin","maria"], "cursors": [{"user":"maria","color":"#4caf50","pos":20}, {"user":"kaelin","color":"#2196f3","pos":6}], "conflict": false},
+    "pass_rules": {"median_latency_ms": 250}
+  },
+  {
+    "id": "T04",
+    "description": "Concurrent field edit conflict: two users edit the title at overlapping indices; conflict dialog appears with merge hint.",
+    "initial_state": {"users": ["kaelin", "maria"], "task": {"title": "Hello there"}},
+    "events": [
+      {"action":"connect","user":"kaelin"},
+      {"action":"connect","user":"maria"},
+      {"action":"edit_start","user":"kaelin","field":"title","range": {"start":6,"end":11}},
+      {"action":"edit_start","user":"maria","field":"title","range": {"start":10,"end":14}},
+      {"action":"edit_commit","user":"kaelin","field":"title","new_value":"Hello Kaelin"},
+      {"action":"edit_commit","user":"maria","field":"title","new_value":"Hello Maria"}
+    ],
+    "server_behaviour": {"latency_ms": 30, "packet_loss": 0},
+    "expected": {"avatars": ["kaelin","maria"], "field_status": {"title":"conflict between kaelin & maria"}, "conflict": true},
+    "pass_rules": {"conflict_detection_success": true}
+  },
+  {
+    "id": "T05",
+    "description": "Reconnection and recovery: user disconnects and reconnects after a transient outage; editing state and presence restore without stale flags.",
+    "initial_state": {"users": ["kaelin", "maria"], "task": {"title": "Reconnect Test"}},
+    "events": [
+      {"action":"connect","user":"kaelin"},
+      {"action":"connect","user":"maria"},
+      {"action":"edit_start","user":"kaelin","field":"title","cursor":{"pos":5}},
+      {"action":"disconnect","user":"kaelin","duration_ms": 200},
+      {"action":"reconnect","user":"kaelin"},
+      {"action":"cursor_move","user":"kaelin","pos":4},
+      {"action":"edit_commit","user":"kaelin","field":"title","new_value":"Reconnect Done"}
+    ],
+    "server_behaviour": {"latency_ms": 75, "jitter_ms": 20, "packet_loss": 0.05},
+    "expected": {"avatars": ["kaelin","maria"], "field_status": {}, "conflict": false},
+    "pass_rules": {"reconnection_recovery_pass": true}
+  }
+]
