@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ task.title }} - Task Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb {
+            margin-bottom: 10px;
+        }
+        
+        .breadcrumb a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        .task-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-todo {
+            background-color: #f8f9fa;
+            color: #6c757d;
+        }
+        
+        .status-in_progress {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status-done {
+            background-color: #e8f5e8;
+            color: #388e3c;
+        }
+        
+        /* Baseline: No editing indicators or collaboration features */
+        .field-editing-indicator {
+            display: none;
+        }
+        
+        .collaboration-indicators {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="breadcrumb">
+                <a href="/">Dashboard</a> > <a href="/project/{{ task.project_id }}">Project</a> > {{ task.title }}
+            </div>
+            <h1>Task Details</h1>
+            
+            <!-- Collaboration indicators - empty in baseline -->
+            <div class="collaboration-indicators" id="collaboration-area">
+                <!-- No avatars, editing status, or presence indicators -->
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="form-group">
+                <label for="task-title">Task Title</label>
+                <input 
+                    type="text" 
+                    id="task-title" 
+                    value="{{ task.title }}" 
+                    data-field="title"
+                    data-task-id="{{ task.id }}"
+                >
+                <!-- No editing indicator in baseline -->
+                <div class="field-editing-indicator" id="title-editing-indicator"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="task-description">Description</label>
+                <textarea 
+                    id="task-description" 
+                    data-field="description"
+                    data-task-id="{{ task.id }}"
+                >{{ task.description }}</textarea>
+                <!-- No editing indicator in baseline -->
+                <div class="field-editing-indicator" id="description-editing-indicator"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>Status</label>
+                <span class="task-status status-{{ task.status }}">{{ task.status }}</span>
+            </div>
+            
+            <div class="form-group">
+                <label>Assignee</label>
+                <span>{{ task.assignee or 'Unassigned' }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Baseline implementation - no real-time collaboration
+        console.log('Task detail loaded - baseline implementation');
+        
+        window.collaborationData = {
+            enabled: false,
+            task_id: "{{ task.id }}",
+            users: [],
+            editing: {},
+            cursors: [],
+            conflicts: []
+        };
+        
+        // Mock field interactions for testing (no real editing status)
+        document.getElementById('task-title').addEventListener('focus', function() {
+            console.log('Baseline: Title field focused (no collaboration indicator)');
+        });
+        
+        document.getElementById('task-title').addEventListener('blur', function() {
+            console.log('Baseline: Title field blurred (no collaboration indicator)');
+        });
+        
+        document.getElementById('task-description').addEventListener('focus', function() {
+            console.log('Baseline: Description field focused (no collaboration indicator)');
+        });
+        
+        document.getElementById('task-description').addEventListener('blur', function() {
+            console.log('Baseline: Description field blurred (no collaboration indicator)');
+        });
+        
+        // Test API for automated testing
+        window.testAPI = {
+            getCollaborationState: () => window.collaborationData,
+            simulateUserAction: (action, data) => {
+                console.log('Baseline: Simulated action (no-op)', action, data);
+                return false; // No real-time processing
+            },
+            hasRealTimeFeatures: () => false,
+            getFieldValue: (fieldName) => {
+                const field = document.querySelector(`[data-field="${fieldName}"]`);
+                return field ? field.value : null;
+            },
+            setFieldValue: (fieldName, value) => {
+                const field = document.querySelector(`[data-field="${fieldName}"]`);
+                if (field) {
+                    field.value = value;
+                    console.log(`Baseline: Set field ${fieldName} to ${value} (no collaboration sync)`);
+                }
+            },
+            simulateFieldEdit: (fieldName, action) => {
+                console.log(`Baseline: Field ${fieldName} edit ${action} (no indicators shown)`);
+                // No visual indicators in baseline
+                return false;
+            }
+        };
+    </script>
+</body>
+</html>
