@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ document.title }} - Document View</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb {
+            margin-bottom: 10px;
+        }
+        
+        .breadcrumb a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .document-content {
+            position: relative;
+            min-height: 400px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 4px;
+            background-color: #fafafa;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .document-editor {
+            width: 100%;
+            min-height: 400px;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: inherit;
+            resize: vertical;
+        }
+        
+        /* Baseline: No cursor indicators or collaboration features */
+        .cursor-layer {
+            display: none;
+        }
+        
+        .collaboration-indicators {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="breadcrumb">
+                <a href="/">Dashboard</a> > <a href="/project/{{ document.project_id }}">Project</a> > {{ document.title }}
+            </div>
+            <h1>{{ document.title }}</h1>
+            
+            <!-- Collaboration indicators - empty in baseline -->
+            <div class="collaboration-indicators" id="collaboration-area">
+                <!-- No cursors, editing users, or presence indicators -->
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="document-content">
+                <!-- Cursor layer for collaborative cursors (hidden in baseline) -->
+                <div class="cursor-layer" id="cursor-layer">
+                    <!-- No collaborative cursors shown in baseline -->
+                </div>
+                
+                <textarea 
+                    class="document-editor" 
+                    id="document-editor"
+                    data-document-id="{{ document.id }}"
+                    placeholder="Start editing this document..."
+                >{{ document.content }}</textarea>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Baseline implementation - no collaborative editing features
+        console.log('Document view loaded - baseline implementation');
+        
+        const editor = document.getElementById('document-editor');
+        
+        window.collaborationData = {
+            enabled: false,
+            document_id: "{{ document.id }}",
+            users: [],
+            cursors: [],
+            editing: {},
+            content_locks: []
+        };
+        
+        // Track cursor movements (but don't sync in baseline)
+        editor.addEventListener('input', function(e) {
+            console.log('Baseline: Content changed (no sync)');
+        });
+        
+        editor.addEventListener('selectionchange', function(e) {
+            console.log('Baseline: Selection changed (no cursor sync)');
+        });
+        
+        document.addEventListener('selectionchange', function(e) {
+            if (document.activeElement === editor) {
+                const selection = window.getSelection();
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                console.log(`Baseline: Cursor at ${start}-${end} (no broadcast)`);
+            }
+        });
+        
+        // Test API for automated testing
+        window.testAPI = {
+            getCollaborationState: () => window.collaborationData,
+            simulateUserAction: (action, data) => {
+                console.log('Baseline: Simulated action (no-op)', action, data);
+                return false;
+            },
+            hasRealTimeFeatures: () => false,
+            getDocumentContent: () => editor.value,
+            setDocumentContent: (content) => {
+                editor.value = content;
+                console.log('Baseline: Document content set (no sync)');
+            },
+            getCursorPosition: () => ({
+                start: editor.selectionStart,
+                end: editor.selectionEnd
+            }),
+            setCursorPosition: (start, end = start) => {
+                editor.setSelectionRange(start, end);
+                console.log(`Baseline: Cursor set to ${start}-${end} (no indicators)`);
+            },
+            simulateCursor: (user, position, color) => {
+                console.log(`Baseline: Would show cursor for ${user} at ${position} (not implemented)`);
+                return false; // No cursor display in baseline
+            },
+            getVisibleCursors: () => {
+                return []; // No collaborative cursors in baseline
+            }
+        };
+    </script>
+</body>
+</html>

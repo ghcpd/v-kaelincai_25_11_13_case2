@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Management - Baseline</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .project-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        
+        .project-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        .project-card p {
+            margin: 0;
+            color: #666;
+        }
+        
+        a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        /* Note: NO collaboration indicators in baseline */
+        .collaboration-indicators {
+            display: none; /* Hidden in baseline implementation */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Project Management Dashboard</h1>
+            <p>Baseline Implementation - No Real-Time Collaboration Features</p>
+            
+            <!-- Collaboration indicators area - empty in baseline -->
+            <div class="collaboration-indicators" id="collaboration-area">
+                <!-- No presence indicators, no online users, no editing status -->
+            </div>
+        </div>
+        
+        <div class="content">
+            <h2>Your Projects</h2>
+            
+            {% for project_id, project in projects.items() %}
+            <div class="project-card" data-project-id="{{ project_id }}">
+                <h3><a href="/project/{{ project_id }}">{{ project.name }}</a></h3>
+                <p>{{ project.description }}</p>
+                <a href="/project/{{ project_id }}" class="btn">View Project</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <script>
+        // Baseline implementation - no WebSocket connections
+        console.log('Baseline implementation loaded - no real-time features');
+        
+        // Mock collaboration data that would be used in enhanced version
+        window.collaborationData = {
+            enabled: false,
+            users: [],
+            editing: {},
+            cursors: []
+        };
+        
+        // Placeholder functions for testing
+        function simulateUserAction(action, data) {
+            console.log('Simulated action (no-op in baseline):', action, data);
+            return false; // No real-time processing
+        }
+        
+        // Test hooks for automated testing
+        window.testAPI = {
+            getCollaborationState: () => window.collaborationData,
+            simulateUserAction: simulateUserAction,
+            hasRealTimeFeatures: () => false
+        };
+    </script>
+</body>
+</html>

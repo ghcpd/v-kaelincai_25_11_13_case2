@@ -1,0 +1,368 @@
+{
+  "test_cases": [
+    {
+      "test_id": "presence_basic",
+      "name": "Basic Presence Indication",
+      "description": "Multiple users connect and view project - avatars and online count should update",
+      "initial_state": {
+        "page": "project_overview",
+        "connected_users": [],
+        "editing_users": {},
+        "cursors": []
+      },
+      "events": [
+        {
+          "timestamp": 0,
+          "action": "user_connect",
+          "user": "kaelin",
+          "user_data": {
+            "name": "Kaelin Rodriguez",
+            "avatar": "https://example.com/avatars/kaelin.png",
+            "color": "#2196f3"
+          }
+        },
+        {
+          "timestamp": 500,
+          "action": "user_connect",
+          "user": "maria",
+          "user_data": {
+            "name": "Maria Chen",
+            "avatar": "https://example.com/avatars/maria.png",
+            "color": "#4caf50"
+          }
+        },
+        {
+          "timestamp": 1000,
+          "action": "user_connect",
+          "user": "alex",
+          "user_data": {
+            "name": "Alex Thompson",
+            "avatar": "https://example.com/avatars/alex.png",
+            "color": "#ff9800"
+          }
+        }
+      ],
+      "expected_snapshots": [
+        {
+          "timestamp": 1500,
+          "ui_state": {
+            "avatars": ["kaelin", "maria", "alex"],
+            "online_count": 3,
+            "field_status": {},
+            "cursors": [],
+            "conflict": false
+          }
+        }
+      ],
+      "acceptance_criteria": {
+        "presence_accuracy_min": 99,
+        "max_latency_ms": 250,
+        "required_elements": ["avatar_list", "online_count"]
+      }
+    },
+    {
+      "test_id": "field_editing",
+      "name": "Field Editing Status",
+      "description": "User begins editing a field, others see editing status and field highlighting",
+      "initial_state": {
+        "page": "task_detail",
+        "task_id": "task_123",
+        "connected_users": ["kaelin", "maria"],
+        "editing_users": {},
+        "cursors": []
+      },
+      "events": [
+        {
+          "timestamp": 0,
+          "action": "edit_start",
+          "user": "kaelin",
+          "field": "title",
+          "cursor": {"pos": 12}
+        },
+        {
+          "timestamp": 100,
+          "action": "typing",
+          "user": "kaelin",
+          "field": "title",
+          "content": "Updated Task Title",
+          "cursor": {"pos": 18}
+        },
+        {
+          "timestamp": 2000,
+          "action": "edit_end",
+          "user": "kaelin",
+          "field": "title"
+        }
+      ],
+      "expected_snapshots": [
+        {
+          "timestamp": 150,
+          "ui_state": {
+            "avatars": ["kaelin", "maria"],
+            "field_status": {
+              "title": "🖊 Kaelin is editing task title..."
+            },
+            "field_highlights": ["title"],
+            "cursors": [],
+            "conflict": false
+          }
+        },
+        {
+          "timestamp": 2100,
+          "ui_state": {
+            "avatars": ["kaelin", "maria"],
+            "field_status": {},
+            "field_highlights": [],
+            "cursors": [],
+            "conflict": false
+          }
+        }
+      ],
+      "acceptance_criteria": {
+        "status_update_latency_ms": 200,
+        "field_highlight_present": true,
+        "status_clear_after_edit": true
+      }
+    },
+    {
+      "test_id": "cursor_sync",
+      "name": "Document Cursor Synchronization",
+      "description": "Multiple cursors with colors and labels update as users type/move in document mode",
+      "initial_state": {
+        "page": "document_edit",
+        "document_id": "doc_456",
+        "connected_users": ["kaelin", "maria"],
+        "editing_users": {},
+        "cursors": []
+      },
+      "events": [
+        {
+          "timestamp": 0,
+          "action": "cursor_move",
+          "user": "kaelin",
+          "cursor": {"line": 1, "column": 10, "pos": 10}
+        },
+        {
+          "timestamp": 100,
+          "action": "cursor_move",
+          "user": "maria",
+          "cursor": {"line": 3, "column": 5, "pos": 45}
+        },
+        {
+          "timestamp": 200,
+          "action": "typing",
+          "user": "kaelin",
+          "content": "Hello ",
+          "cursor": {"line": 1, "column": 16, "pos": 16}
+        },
+        {
+          "timestamp": 300,
+          "action": "cursor_move",
+          "user": "maria",
+          "cursor": {"line": 3, "column": 15, "pos": 55}
+        }
+      ],
+      "expected_snapshots": [
+        {
+          "timestamp": 350,
+          "ui_state": {
+            "avatars": ["kaelin", "maria"],
+            "cursors": [
+              {
+                "user": "kaelin",
+                "name": "Kaelin",
+                "color": "#2196f3",
+                "position": {"line": 1, "column": 16, "pos": 16}
+              },
+              {
+                "user": "maria",
+                "name": "Maria",
+                "color": "#4caf50",
+                "position": {"line": 3, "column": 15, "pos": 55}
+              }
+            ],
+            "conflict": false
+          }
+        }
+      ],
+      "acceptance_criteria": {
+        "cursor_sync_latency_ms": 150,
+        "color_uniqueness": true,
+        "label_visibility": true
+      }
+    },
+    {
+      "test_id": "concurrent_edit_conflict",
+      "name": "Concurrent Edit Conflict Detection",
+      "description": "Two users simultaneously modify same field/region - conflict protection dialog appears",
+      "initial_state": {
+        "page": "task_detail",
+        "task_id": "task_789",
+        "connected_users": ["kaelin", "maria"],
+        "editing_users": {},
+        "cursors": []
+      },
+      "events": [
+        {
+          "timestamp": 0,
+          "action": "edit_start",
+          "user": "kaelin",
+          "field": "description",
+          "cursor": {"pos": 20}
+        },
+        {
+          "timestamp": 50,
+          "action": "edit_start",
+          "user": "maria",
+          "field": "description",
+          "cursor": {"pos": 25}
+        },
+        {
+          "timestamp": 100,
+          "action": "typing",
+          "user": "kaelin",
+          "field": "description",
+          "content": "Adding details here",
+          "cursor": {"pos": 39}
+        },
+        {
+          "timestamp": 150,
+          "action": "typing",
+          "user": "maria",
+          "field": "description",
+          "content": "More information",
+          "cursor": {"pos": 41}
+        }
+      ],
+      "expected_snapshots": [
+        {
+          "timestamp": 200,
+          "ui_state": {
+            "avatars": ["kaelin", "maria"],
+            "field_status": {
+              "description": "⚠️ Multiple users editing"
+            },
+            "conflict": true,
+            "conflict_dialog": {
+              "visible": true,
+              "users": ["kaelin", "maria"],
+              "field": "description",
+              "merge_suggestion": true
+            }
+          }
+        }
+      ],
+      "acceptance_criteria": {
+        "conflict_detection_latency_ms": 100,
+        "dialog_appears": true,
+        "merge_suggestion_provided": true
+      }
+    },
+    {
+      "test_id": "reconnection_recovery",
+      "name": "Reconnection and State Recovery",
+      "description": "User disconnects & reconnects - presence and editing state restore correctly",
+      "initial_state": {
+        "page": "project_overview",
+        "connected_users": ["kaelin", "maria"],
+        "editing_users": {
+          "maria": {"field": "title", "since": 1000}
+        },
+        "cursors": []
+      },
+      "events": [
+        {
+          "timestamp": 0,
+          "action": "user_disconnect",
+          "user": "kaelin",
+          "reason": "network_error"
+        },
+        {
+          "timestamp": 2000,
+          "action": "user_reconnect",
+          "user": "kaelin"
+        },
+        {
+          "timestamp": 2100,
+          "action": "state_sync",
+          "user": "kaelin",
+          "server_state": {
+            "connected_users": ["maria", "kaelin"],
+            "editing_users": {
+              "maria": {"field": "title", "since": 1000}
+            }
+          }
+        }
+      ],
+      "expected_snapshots": [
+        {
+          "timestamp": 100,
+          "ui_state": {
+            "avatars": ["maria"],
+            "online_count": 1,
+            "field_status": {
+              "title": "🖊 Maria is editing task title..."
+            }
+          }
+        },
+        {
+          "timestamp": 2200,
+          "ui_state": {
+            "avatars": ["maria", "kaelin"],
+            "online_count": 2,
+            "field_status": {
+              "title": "🖊 Maria is editing task title..."
+            },
+            "connection_restored": true
+          }
+        }
+      ],
+      "acceptance_criteria": {
+        "reconnection_time_ms": 1000,
+        "state_sync_complete": true,
+        "no_stale_editing_flags": true
+      }
+    }
+  ],
+  "mock_configurations": {
+    "normal": {
+      "latency_ms": 50,
+      "jitter_ms": 20,
+      "packet_loss_rate": 0.01
+    },
+    "slow_network": {
+      "latency_ms": 200,
+      "jitter_ms": 100,
+      "packet_loss_rate": 0.05
+    },
+    "unstable": {
+      "latency_ms": 100,
+      "jitter_ms": 200,
+      "packet_loss_rate": 0.10,
+      "disconnect_probability": 0.02
+    }
+  },
+  "user_profiles": [
+    {
+      "id": "kaelin",
+      "name": "Kaelin Rodriguez",
+      "email": "kaelin@example.com",
+      "avatar": "/avatars/kaelin.png",
+      "color": "#2196f3"
+    },
+    {
+      "id": "maria",
+      "name": "Maria Chen",
+      "email": "maria@example.com",
+      "avatar": "/avatars/maria.png",
+      "color": "#4caf50"
+    },
+    {
+      "id": "alex",
+      "name": "Alex Thompson",
+      "email": "alex@example.com",
+      "avatar": "/avatars/alex.png",
+      "color": "#ff9800"
+    }
+  ]
+}
