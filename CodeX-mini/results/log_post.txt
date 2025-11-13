@@ -1,0 +1,5 @@
+presence_view_only | presence_target=0.99
+field_editing | presence_target=0.995
+cursor_sync | presence_target=0.995
+conflict_edit | presence_target=0.99
+reconnect_recovery | presence_target=0.99

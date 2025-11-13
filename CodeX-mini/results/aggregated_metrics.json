@@ -1,0 +1,18 @@
+{
+  "presence_accuracy": {
+    "pre_avg": 0.0,
+    "post_avg": 0.992
+  },
+  "median_latency_ms": {
+    "pre_avg": 220.0,
+    "post_avg": 220.0
+  },
+  "conflict_detection_success": {
+    "pre_avg": 0.0,
+    "post_avg": 0.2
+  },
+  "reconnection_recovery_pass": {
+    "pre_avg": 0.0,
+    "post_avg": 1.0
+  }
+}
