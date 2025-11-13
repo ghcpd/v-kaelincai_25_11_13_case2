@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ document.title }}</h2>
+    <p>Document ID: {{ document.id }}</p>
+    
+    <!-- Document collaboration status -->
+    <div class="document-collaboration-status" data-testid="document-collaboration-status">
+        <span id="active-editors-count">0</span> people editing
+        <div id="document-conflicts" class="document-conflicts hidden">
+            <span class="conflict-indicator">⚠️</span>
+            <span>Edit conflicts detected</span>
+        </div>
+    </div>
+</div>
+
+<div class="document-editor-container">
+    <div class="editor-toolbar">
+        <button class="btn btn-small" onclick="document.execCommand('bold')">Bold</button>
+        <button class="btn btn-small" onclick="document.execCommand('italic')">Italic</button>
+        <button class="btn btn-small" onclick="saveDocument()">Save</button>
+        
+        <!-- Collaboration toolbar -->
+        <div class="collaboration-toolbar">
+            <button class="btn btn-small" onclick="toggleCursorSync()" id="cursor-sync-btn">
+                <span class="cursor-icon">🖱️</span> Cursor Sync: ON
+            </button>
+            <button class="btn btn-small" onclick="showVersionHistory()">
+                <span class="history-icon">📋</span> History
+            </button>
+        </div>
+    </div>
+    
+    <div class="editor-wrapper">
+        <div class="editor-content" 
+             id="editor" 
+             contenteditable="true" 
+             data-testid="document-editor">{{ document.content }}</div>
+        
+        <!-- Collaborative cursor overlay -->
+        <div id="cursor-overlay" class="cursor-overlay" data-testid="cursor-overlay">
+            <!-- Collaborative cursors will be positioned here -->
+        </div>
+        
+        <!-- Selection highlights for conflicts -->
+        <div id="conflict-highlights" class="conflict-highlights">
+            <!-- Conflict regions will be highlighted here -->
+        </div>
+    </div>
+    
+    <!-- Document sidebar with user presence -->
+    <div class="document-sidebar">
+        <div class="sidebar-section">
+            <h4>Active Editors</h4>
+            <div id="active-editors-list" class="active-editors-list" data-testid="active-editors-list">
+                <!-- Will be populated with active editors -->
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <h4>Recent Changes</h4>
+            <div id="recent-changes" class="recent-changes">
+                <!-- Recent changes will be shown here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cursor label template -->
+<template id="cursor-label-template">
+    <div class="cursor-label">
+        <div class="cursor-pointer"></div>
+        <div class="cursor-name"></div>
+    </div>
+</template>
+
+<!-- Version conflict modal -->
+<div id="version-conflict-modal" class="modal hidden" data-testid="version-conflict-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Document Conflict</h3>
+            <button class="modal-close" onclick="closeVersionConflictModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Multiple users have made changes to the same section.</p>
+            <div class="conflict-resolution">
+                <div class="version-option">
+                    <h5>Your Version</h5>
+                    <div id="your-version" class="version-content"></div>
+                    <button class="btn btn-primary" onclick="acceptVersion('local')">Use This</button>
+                </div>
+                <div class="version-option">
+                    <h5>Other Version</h5>
+                    <div id="other-version" class="version-content"></div>
+                    <button class="btn btn-primary" onclick="acceptVersion('remote')">Use This</button>
+                </div>
+                <div class="version-option">
+                    <h5>Merge Both</h5>
+                    <button class="btn btn-secondary" onclick="mergeVersions()">Merge Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize collaboration for document editing
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.collaboration) {
+        window.collaboration.init({
+            page: 'document_edit',
+            pageId: '{{ document.id }}'
+        });
+        
+        // Setup document editing features
+        setupDocumentCollaboration();
+    }
+});
+
+let cursorSyncEnabled = true;
+let lastCursorPosition = 0;
+
+function setupDocumentCollaboration() {
+    const editor = document.getElementById('editor');
+    
+    // Track cursor position and selection
+    editor.addEventListener('click', handleCursorMove);
+    editor.addEventListener('keyup', handleCursorMove);
+    editor.addEventListener('keydown', handleCursorMove);
+    
+    // Track content changes
+    editor.addEventListener('input', handleContentChange);
+    
+    // Track focus for editing status
+    editor.addEventListener('focus', () => {
+        if (window.collaboration) {
+            window.collaboration.startEditing('content');
+        }
+    });
+    
+    editor.addEventListener('blur', () => {
+        if (window.collaboration) {
+            window.collaboration.endEditing('content');
+        }
+    });
+}
+
+function handleCursorMove(event) {
+    if (!cursorSyncEnabled || !window.collaboration) return;
+    
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const cursorPos = range.startOffset;
+        
+        // Calculate line and column
+        const textBeforeCursor = range.startContainer.textContent.substring(0, cursorPos);
+        const lines = textBeforeCursor.split('\n');
+        const line = lines.length - 1;
+        const col = lines[lines.length - 1].length;
+        
+        // Only send if position changed significantly
+        if (Math.abs(cursorPos - lastCursorPosition) > 1) {
+            lastCursorPosition = cursorPos;
+            window.collaboration.updateCursor(cursorPos, line, col);
+        }
+    }
+}
+
+function handleContentChange(event) {
+    if (window.collaboration) {
+        const editor = event.target;
+        // Detect potential conflicts
+        window.collaboration.checkContentConflicts(editor.textContent);
+    }
+}
+
+function saveDocument() {
+    if (window.collaboration && window.collaboration.hasActiveConflicts()) {
+        showConflictModal('Please resolve all conflicts before saving.');
+        return;
+    }
+    
+    // Save with version control
+    console.log('Saving document with collaboration features');
+    alert('Document saved successfully (real-time sync active)');
+}
+
+function toggleCursorSync() {
+    cursorSyncEnabled = !cursorSyncEnabled;
+    const btn = document.getElementById('cursor-sync-btn');
+    btn.innerHTML = cursorSyncEnabled ? 
+        '<span class="cursor-icon">🖱️</span> Cursor Sync: ON' : 
+        '<span class="cursor-icon">🖱️</span> Cursor Sync: OFF';
+    
+    if (!cursorSyncEnabled) {
+        // Hide all collaborative cursors
+        document.getElementById('cursor-overlay').innerHTML = '';
+    }
+}
+
+function showVersionHistory() {
+    // Show version history modal
+    alert('Version history feature (would show document change timeline)');
+}
+
+function closeVersionConflictModal() {
+    document.getElementById('version-conflict-modal').classList.add('hidden');
+}
+
+function acceptVersion(version) {
+    console.log(`Accepting ${version} version`);
+    closeVersionConflictModal();
+}
+
+function mergeVersions() {
+    console.log('Merging versions');
+    closeVersionConflictModal();
+}
+
+// Export functions for collaboration manager
+if (window.collaboration) {
+    window.collaboration.documentFunctions = {
+        renderCursor: renderCollaborativeCursor,
+        highlightConflict: highlightConflictRegion,
+        showVersionConflict: showVersionConflictModal
+    };
+}
+
+function renderCollaborativeCursor(userData, position) {
+    const overlay = document.getElementById('cursor-overlay');
+    const template = document.getElementById('cursor-label-template');
+    
+    // Remove existing cursor for this user
+    const existingCursor = overlay.querySelector(`[data-user="${userData.user_id}"]`);
+    if (existingCursor) {
+        existingCursor.remove();
+    }
+    
+    // Create new cursor
+    const cursorElement = template.content.cloneNode(true);
+    const label = cursorElement.querySelector('.cursor-label');
+    label.setAttribute('data-user', userData.user_id);
+    label.style.color = userData.color;
+    label.querySelector('.cursor-name').textContent = userData.user_name;
+    
+    // Position cursor (simplified positioning)
+    label.style.position = 'absolute';
+    label.style.left = `${Math.min(position.col * 8, 800)}px`;
+    label.style.top = `${position.line * 20}px`;
+    
+    overlay.appendChild(label);
+}
+
+function highlightConflictRegion(startPos, endPos) {
+    // Add conflict highlighting
+    const conflictHighlight = document.createElement('div');
+    conflictHighlight.className = 'conflict-highlight';
+    conflictHighlight.style.position = 'absolute';
+    conflictHighlight.style.backgroundColor = 'rgba(255, 0, 0, 0.2)';
+    
+    document.getElementById('conflict-highlights').appendChild(conflictHighlight);
+}
+
+function showVersionConflictModal(localVersion, remoteVersion) {
+    const modal = document.getElementById('version-conflict-modal');
+    document.getElementById('your-version').textContent = localVersion;
+    document.getElementById('other-version').textContent = remoteVersion;
+    modal.classList.remove('hidden');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Project Dashboard</h2>
+    <p>Manage your projects and tasks</p>
+    
+    <!-- Live activity indicator -->
+    <div id="activity-indicator" class="activity-indicator" data-testid="activity-indicator">
+        <span class="activity-dot"></span>
+        <span class="activity-text">Live collaboration active</span>
+    </div>
+</div>
+
+<div class="projects-grid" id="projects-container">
+    {% for project in projects %}
+    <div class="project-card" data-testid="project-{{ project.id }}">
+        <h3><a href="/project/{{ project.id }}">{{ project.name }}</a></h3>
+        <p>{{ project.description }}</p>
+        <div class="project-stats">
+            <span class="task-count">{{ project.tasks|length }} tasks</span>
+        </div>
+        
+        <!-- Project-specific collaboration info -->
+        <div class="project-collaboration" data-testid="project-collaboration-{{ project.id }}">
+            <div class="active-editors" id="project-editors-{{ project.id }}">
+                <!-- Will be populated by real-time updates -->
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Presence sidebar -->
+<div id="presence-sidebar" class="presence-sidebar" data-testid="presence-sidebar">
+    <div class="presence-header">
+        <h4>Active Users</h4>
+        <span class="user-count" id="user-count">0 users</span>
+    </div>
+    <div class="presence-list" id="presence-list">
+        <!-- User list will be populated by JavaScript -->
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize collaboration for dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.collaboration) {
+        window.collaboration.init({
+            page: 'project_dashboard',
+            pageId: 'dashboard'
+        });
+    }
+});
+</script>
+{% endblock %}

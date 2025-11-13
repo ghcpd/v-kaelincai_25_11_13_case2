@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ document.title }}</h2>
+    <p>Document ID: {{ document.id }}</p>
+</div>
+
+<div class="document-editor-container">
+    <div class="editor-toolbar">
+        <button class="btn btn-small" onclick="document.execCommand('bold')">Bold</button>
+        <button class="btn btn-small" onclick="document.execCommand('italic')">Italic</button>
+        <button class="btn btn-small" onclick="saveDocument()">Save</button>
+    </div>
+    
+    <div class="editor-wrapper">
+        <div class="editor-content" 
+             id="editor" 
+             contenteditable="true" 
+             data-testid="document-editor">{{ document.content }}</div>
+        <!-- No cursor overlay in Project A -->
+        <div id="cursor-overlay" class="cursor-overlay hidden" data-testid="cursor-overlay">
+        </div>
+    </div>
+</div>
+
+<!-- No collaboration indicators in Project A -->
+<div id="avatar-container" class="avatar-container hidden" data-testid="avatar-container">
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Basic document editing without real-time features
+let editor = document.getElementById('editor');
+
+function saveDocument() {
+    // In Project A, just show a simple alert
+    alert('Document would be saved (no real-time features in Project A)');
+}
+
+// Track cursor position (but don't sync in Project A)
+editor.addEventListener('click', function() {
+    // No cursor sync in Project A
+});
+
+editor.addEventListener('keyup', function() {
+    // No real-time typing sync in Project A
+});
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ project.name }}</h2>
+    <p>{{ project.description }}</p>
+</div>
+
+<div class="tasks-container">
+    <h3>Tasks</h3>
+    <div class="tasks-list" id="tasks-list">
+        {% for task in project.tasks %}
+        <div class="task-item" data-testid="task-{{ task.id }}">
+            <h4><a href="/task/{{ task.id }}">{{ task.title }}</a></h4>
+            <p>{{ task.description }}</p>
+            <div class="task-meta">
+                <span class="status status-{{ task.status }}">{{ task.status }}</span>
+                <span class="assignee">Assigned to: {{ task.assignee }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- No collaboration indicators in Project A -->
+<div id="avatar-container" class="avatar-container hidden" data-testid="avatar-container">
+</div>
+{% endblock %}
