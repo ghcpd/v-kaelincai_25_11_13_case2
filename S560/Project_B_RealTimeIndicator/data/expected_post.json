@@ -1,0 +1,7 @@
+{
+  "T01": {"avatars":["kaelin","maria","sam"]},
+  "T02": {"field_status": {"title":"editing by kaelin"}},
+  "T03": {"cursors": [{"user":"kaelin"},{"user":"maria"}]},
+  "T04": {"conflict": true},
+  "T05": {"reconnection_recovery_pass": true}
+}
