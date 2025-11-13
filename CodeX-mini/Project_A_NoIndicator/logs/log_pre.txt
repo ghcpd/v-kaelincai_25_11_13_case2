@@ -1,0 +1,5 @@
+presence_view_only | latency_target=250ms | indicator=absent
+field_editing | latency_target=220ms | indicator=absent
+cursor_sync | latency_target=180ms | indicator=absent
+conflict_edit | latency_target=210ms | indicator=absent
+reconnect_recovery | latency_target=240ms | indicator=absent

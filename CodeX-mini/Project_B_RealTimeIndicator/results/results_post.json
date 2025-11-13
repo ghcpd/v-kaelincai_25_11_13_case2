@@ -1,0 +1,154 @@
+[
+  {
+    "test_id": "presence_view_only",
+    "presence_accuracy": 0.99,
+    "median_latency_ms": 250,
+    "conflict_detection_success": false,
+    "reconnection_recovery_pass": true,
+    "notes": "Simulated run for presence_view_only",
+    "expected_ui": {
+      "avatars": [
+        "kaelin",
+        "maria",
+        "zuri"
+      ],
+      "field_status": {},
+      "cursors": [],
+      "conflict": false,
+      "presence_count": 3
+    },
+    "screenshots": [
+      "screenshot_post_presence_view_only_1.png",
+      "screenshot_post_presence_view_only_cursor.png",
+      "screenshot_post_presence_view_only_conflict.png"
+    ]
+  },
+  {
+    "test_id": "field_editing",
+    "presence_accuracy": 0.995,
+    "median_latency_ms": 220,
+    "conflict_detection_success": false,
+    "reconnection_recovery_pass": true,
+    "notes": "Simulated run for field_editing",
+    "expected_ui": {
+      "avatars": [
+        "kaelin",
+        "maria"
+      ],
+      "field_status": {
+        "title": "\ud83d\udd8a Kaelin is editing task title"
+      },
+      "cursors": [
+        {
+          "user": "kaelin",
+          "color": "#f44336",
+          "pos": 14
+        }
+      ],
+      "conflict": false
+    },
+    "screenshots": [
+      "screenshot_post_field_editing_1.png",
+      "screenshot_post_field_editing_cursor.png",
+      "screenshot_post_field_editing_conflict.png"
+    ]
+  },
+  {
+    "test_id": "cursor_sync",
+    "presence_accuracy": 0.995,
+    "median_latency_ms": 180,
+    "conflict_detection_success": false,
+    "reconnection_recovery_pass": true,
+    "notes": "Simulated run for cursor_sync",
+    "expected_ui": {
+      "avatars": [
+        "kaelin",
+        "maria"
+      ],
+      "field_status": {},
+      "cursors": [
+        {
+          "user": "maria",
+          "color": "#4caf50",
+          "pos": 18
+        },
+        {
+          "user": "kaelin",
+          "color": "#2196f3",
+          "pos": 24
+        }
+      ],
+      "conflict": false
+    },
+    "screenshots": [
+      "screenshot_post_cursor_sync_1.png",
+      "screenshot_post_cursor_sync_cursor.png",
+      "screenshot_post_cursor_sync_conflict.png"
+    ]
+  },
+  {
+    "test_id": "conflict_edit",
+    "presence_accuracy": 0.99,
+    "median_latency_ms": 210,
+    "conflict_detection_success": true,
+    "reconnection_recovery_pass": true,
+    "notes": "Simulated run for conflict_edit",
+    "expected_ui": {
+      "avatars": [
+        "kaelin",
+        "zuri"
+      ],
+      "field_status": {
+        "description": "\u26a0\ufe0f Conflict detected between Kaelin and Zuri"
+      },
+      "cursors": [
+        {
+          "user": "kaelin",
+          "color": "#f44336",
+          "pos": 20
+        },
+        {
+          "user": "zuri",
+          "color": "#4caf50",
+          "pos": 28
+        }
+      ],
+      "conflict": true,
+      "conflict_hint": "Merge Kaelin's additions with Zuri's rollout notes"
+    },
+    "screenshots": [
+      "screenshot_post_conflict_edit_1.png",
+      "screenshot_post_conflict_edit_cursor.png",
+      "screenshot_post_conflict_edit_conflict.png"
+    ]
+  },
+  {
+    "test_id": "reconnect_recovery",
+    "presence_accuracy": 0.99,
+    "median_latency_ms": 240,
+    "conflict_detection_success": false,
+    "reconnection_recovery_pass": true,
+    "notes": "Simulated run for reconnect_recovery",
+    "expected_ui": {
+      "avatars": [
+        "kaelin"
+      ],
+      "field_status": {
+        "title": "\ud83d\udd8a Kaelin is editing task title"
+      },
+      "cursors": [
+        {
+          "user": "kaelin",
+          "color": "#f44336",
+          "pos": 7
+        }
+      ],
+      "conflict": false
+    },
+    "screenshots": [
+      "screenshot_post_reconnect_recovery_1.png",
+      "screenshot_post_reconnect_recovery_cursor.png",
+      "screenshot_post_reconnect_recovery_conflict.png"
+    ]
+  }
+]

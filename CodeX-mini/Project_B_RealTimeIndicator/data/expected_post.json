@@ -1,0 +1,42 @@
+{
+  "tests": [
+    {
+      "test_id": "presence_view_only",
+      "metric_targets": {
+        "presence_accuracy": "≥99%",
+        "latency_median_ms": "≤250"
+      },
+      "notes": "Avatars and online count must reflect live joins."
+    },
+    {
+      "test_id": "field_editing",
+      "metric_targets": {
+        "presence_accuracy": "≥99.5%",
+        "cursor_latency_ms": "≤35"
+      },
+      "notes": "Editing field and highlight should show Kaelin as active."
+    },
+    {
+      "test_id": "cursor_sync",
+      "metric_targets": {
+        "cursor_jitter_ms": "≤40",
+        "presence_accuracy": "≥99.5%"
+      },
+      "notes": "Cursor chips must list both collaborators."
+    },
+    {
+      "test_id": "conflict_edit",
+      "metric_targets": {
+        "conflict_detection_success": true
+      },
+      "notes": "Conflict dialog and merge prompt appear when edits overlap."
+    },
+    {
+      "test_id": "reconnect_recovery",
+      "metric_targets": {
+        "reconnection_recovery_pass": true
+      },
+      "notes": "Presence and editing state recover after reconnect."
+    }
+  ]
+}
