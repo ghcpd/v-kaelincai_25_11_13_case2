@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project B · Real-Time Collaboration</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #0b1a2f;
+        color: #f8fafc;
+      }
+
+      header {
+        background: linear-gradient(90deg, #0f172a, #1e3a8a);
+        padding: 1.25rem;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+      }
+
+      #presence-chrome {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.75rem;
+      }
+
+      #presence-avatars {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .avatar-pill {
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 0.9rem;
+      }
+
+      .avatar-pill span {
+        font-weight: 600;
+      }
+
+      .indicator-label {
+        font-size: 0.9rem;
+        color: #cbd5f5;
+      }
+
+      main {
+        padding: 1.5rem;
+        display: grid;
+        gap: 1rem;
+      }
+
+      .panel {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        border-radius: 16px;
+        padding: 1.25rem;
+        box-shadow: 0 30px 60px -30px rgba(15, 23, 42, 0.8);
+      }
+
+      .editable {
+        background: none;
+        border: none;
+        color: inherit;
+        min-height: 1.5rem;
+        outline: none;
+        font-size: 1.25rem;
+        font-weight: 500;
+      }
+
+      #document-editor {
+        min-height: 220px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        margin-top: 0.75rem;
+        background: rgba(15, 23, 42, 0.8);
+        position: relative;
+      }
+
+      #cursor-layer {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+      }
+
+      .cursor-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .document-toolbar {
+        display: flex;
+        justify-content: space-between;
+        color: #cbd5f5;
+        font-size: 0.9rem;
+      }
+
+      #conflict-dialog {
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        background: rgba(244, 67, 54, 0.9);
+        color: #fff;
+        padding: 1rem 1.5rem;
+        border-radius: 14px;
+        box-shadow: 0 20px 45px rgba(244, 67, 54, 0.35);
+        display: none;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 280px;
+      }
+
+      #conflict-dialog button {
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: #1d4ed8;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      #presence-status {
+        font-size: 0.95rem;
+        margin-top: 0.25rem;
+        color: #e0e7ff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Project B · Real-Time Collaboration</h1>
+      <div id="presence-chrome">
+        <div id="presence-avatars" aria-live="polite"></div>
+        <span id="presence-status" class="indicator-label">Loading presence...</span>
+      </div>
+    </header>
+    <main>
+      <section class="panel">
+        <h2 contenteditable="true" class="editable" data-field="title" id="task-title">Real-Time Collaboration Indicator</h2>
+        <p contenteditable="true" class="editable" data-field="description" id="task-desc">
+          Ensure users see avatars, editing context, and conflict hints as tasks evolve.
+        </p>
+        <div id="editing-status" class="indicator-label">Status updates will appear here.</div>
+      </section>
+      <section class="panel">
+        <div class="document-toolbar">
+          <span>Shared Document</span>
+          <span id="document-status">No active cursors.</span>
+        </div>
+        <div id="document-editor" contenteditable="true" data-field="document">
+          Collaborators can co-edit notes about the release plan. Real-time cursors reveal who is focused on each line.
+        </div>
+        <div id="cursor-layer" aria-live="polite"></div>
+      </section>
+    </main>
+    <div id="conflict-dialog" role="alert">
+      <p id="conflict-text"></p>
+      <button id="conflict-merge">Show merge hint</button>
+    </div>
+    <script src="/static/collab.js"></script>
+  </body>
+</html>

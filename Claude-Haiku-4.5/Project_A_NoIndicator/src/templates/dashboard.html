@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Project Dashboard</h2>
+    <p>Manage your projects and tasks</p>
+</div>
+
+<div class="projects-grid" id="projects-container">
+    {% for project in projects %}
+    <div class="project-card" data-testid="project-{{ project.id }}">
+        <h3><a href="/project/{{ project.id }}">{{ project.name }}</a></h3>
+        <p>{{ project.description }}</p>
+        <div class="project-stats">
+            <span class="task-count">{{ project.tasks|length }} tasks</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- No collaboration indicators in Project A -->
+<div id="avatar-container" class="avatar-container hidden" data-testid="avatar-container">
+    <!-- This will remain empty in Project A -->
+</div>
+
+<div id="online-count" class="online-count hidden" data-testid="online-count">
+    <!-- This will remain empty in Project A -->
+</div>
+{% endblock %}

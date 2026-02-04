@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ task.title }}</h2>
+    <p>Project: <a href="/project/{{ project.id }}">{{ project.name }}</a></p>
+</div>
+
+<div class="task-detail-container">
+    <form class="task-form" id="task-form">
+        <div class="field-group">
+            <label for="title">Task Title</label>
+            <input type="text" id="title" name="title" value="{{ task.title }}" data-testid="field-title">
+            <!-- No field status indicator in Project A -->
+            <div id="field-status-title" class="field-status hidden" data-testid="field-status-title"></div>
+        </div>
+        
+        <div class="field-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="5" data-testid="field-description">{{ task.description }}</textarea>
+            <!-- No field status indicator in Project A -->
+            <div id="field-status-description" class="field-status hidden" data-testid="field-status-description"></div>
+        </div>
+        
+        <div class="field-group">
+            <label for="status">Status</label>
+            <select id="status" name="status" data-testid="field-status">
+                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>To Do</option>
+                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" class="btn btn-secondary">Cancel</button>
+        </div>
+    </form>
+</div>
+
+<!-- No collaboration indicators in Project A -->
+<div id="avatar-container" class="avatar-container hidden" data-testid="avatar-container">
+</div>
+
+<div id="conflict-modal" class="modal hidden" data-testid="conflict-modal">
+    <!-- This will remain empty in Project A -->
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Basic form handling without real-time features
+document.getElementById('task-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    // In Project A, just show a simple alert
+    alert('Changes would be saved (no real-time features in Project A)');
+});
+</script>
+{% endblock %}

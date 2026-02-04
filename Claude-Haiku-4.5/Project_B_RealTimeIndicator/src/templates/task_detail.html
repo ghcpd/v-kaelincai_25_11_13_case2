@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ task.title }}</h2>
+    <p>Project: <a href="/project/{{ project.id }}">{{ project.name }}</a></p>
+</div>
+
+<div class="task-detail-container">
+    <form class="task-form" id="task-form">
+        <div class="field-group">
+            <label for="title">Task Title</label>
+            <div class="field-wrapper">
+                <input type="text" id="title" name="title" value="{{ task.title }}" 
+                       data-testid="field-title" 
+                       data-field="title">
+                
+                <!-- Real-time field status indicator -->
+                <div id="field-status-title" class="field-status" data-testid="field-status-title">
+                    <!-- Will show editing status like "🖊 Kaelin is editing task title..." -->
+                </div>
+                
+                <!-- Field highlight overlay for conflicts -->
+                <div class="field-highlight" id="field-highlight-title"></div>
+            </div>
+        </div>
+        
+        <div class="field-group">
+            <label for="description">Description</label>
+            <div class="field-wrapper">
+                <textarea id="description" name="description" rows="5" 
+                          data-testid="field-description"
+                          data-field="description">{{ task.description }}</textarea>
+                
+                <!-- Real-time field status indicator -->
+                <div id="field-status-description" class="field-status" data-testid="field-status-description">
+                    <!-- Will show editing status -->
+                </div>
+                
+                <!-- Field highlight overlay for conflicts -->
+                <div class="field-highlight" id="field-highlight-description"></div>
+            </div>
+        </div>
+        
+        <div class="field-group">
+            <label for="status">Status</label>
+            <div class="field-wrapper">
+                <select id="status" name="status" data-testid="field-status" data-field="status">
+                    <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>To Do</option>
+                    <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
+                </select>
+                
+                <!-- Real-time field status indicator -->
+                <div id="field-status-status" class="field-status" data-testid="field-status-status">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" class="btn btn-secondary">Cancel</button>
+        </div>
+    </form>
+</div>
+
+<!-- Field editing conflict warning -->
+<div id="field-conflict-warning" class="conflict-warning hidden" data-testid="field-conflict-warning">
+    <div class="warning-content">
+        <span class="warning-icon">⚠️</span>
+        <span class="warning-text">Multiple users are editing this field</span>
+        <button class="btn btn-small" onclick="resolveFieldConflict()">Resolve</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize collaboration for task detail
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.collaboration) {
+        window.collaboration.init({
+            page: 'task_detail',
+            pageId: '{{ task.id }}'
+        });
+        
+        // Setup field editing monitoring
+        setupFieldEditing();
+    }
+});
+
+function setupFieldEditing() {
+    const fields = ['title', 'description', 'status'];
+    
+    fields.forEach(fieldName => {
+        const field = document.getElementById(fieldName);
+        if (field) {
+            // Track focus/blur for edit start/end
+            field.addEventListener('focus', () => {
+                if (window.collaboration) {
+                    window.collaboration.startEditing(fieldName);
+                }
+            });
+            
+            field.addEventListener('blur', () => {
+                if (window.collaboration) {
+                    window.collaboration.endEditing(fieldName);
+                }
+            });
+            
+            // Track changes for conflict detection
+            field.addEventListener('input', () => {
+                if (window.collaboration) {
+                    window.collaboration.updateField(fieldName, field.value);
+                }
+            });
+        }
+    });
+}
+
+// Enhanced form handling with real-time features
+document.getElementById('task-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Check for conflicts before saving
+    if (window.collaboration && window.collaboration.hasActiveConflicts()) {
+        showConflictModal('Please resolve all conflicts before saving.');
+        return;
+    }
+    
+    // Save with collaboration awareness
+    saveTaskWithCollaboration();
+});
+
+function saveTaskWithCollaboration() {
+    // In a real implementation, this would save to backend
+    // and broadcast the update to other users
+    console.log('Saving task with collaboration features');
+    alert('Task saved successfully (real-time sync active)');
+}
+
+function resolveFieldConflict() {
+    if (window.collaboration) {
+        window.collaboration.resolveConflicts();
+    }
+}
+</script>
+{% endblock %}
